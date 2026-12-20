@@ -160,9 +160,21 @@ end
 pcall(setupTNSStatus)
 
 local Cache = Params.TNS_FOLDER .. Params.TNS .. Params.Extension
+local function patchSrc(src)
+    if not src then
+        return src
+    end
+    -- Redirect upstream cache folder from ussi_cache/ to TNS_cache/
+    src = string.gsub(src, "ussi_cache/", Params.TNS_FOLDER)
+    return src
+end
 local function fetch(url)
     local ok, src = pcall(game.HttpGet, game, url .. Params.TNS .. Params.Extension, true)
-    return ok and src and src ~= "" and loadstring(src, Params.TNS), src
+    if ok and src and src ~= "" then
+        src = patchSrc(src)
+        return loadstring(src, Params.TNS), src
+    end
+    return nil, src
 end
 local fn, src = fetch(Params.RepoURL)
 if not fn and Params.BackupURL then
@@ -175,6 +187,9 @@ if fn then
     end)
 else
     local ok, cached = pcall(readfile, Cache)
-    fn = ok and cached and cached ~= "" and loadstring(cached, Params.TNS)
+    if ok and cached and cached ~= "" then
+        cached = patchSrc(cached)
+        fn = loadstring(cached, Params.TNS)
+    end
 end
 return assert(fn, "Failed to load " .. Params.TNS)()
