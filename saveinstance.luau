@@ -10,7 +10,6 @@ local function setupTNSStatus()
     local globalenv = (getgenv and getgenv()) or _G
     local CoreGui = game:GetService("CoreGui")
     local RunService = game:GetService("RunService")
-    local UserInputService = game:GetService("UserInputService")
 
     if globalenv.StatusGui and typeof(globalenv.StatusGui) == "Instance" then
         pcall(function()
@@ -50,83 +49,34 @@ local function setupTNSStatus()
     StatusText.Size = UDim2.new(0, 0, 0, 0)
     StatusText.Text = "Starting..."
 
-    -- TNS_DUMP Status Card UI
-    local Card = Instance.new("Frame")
-    Card.Name = "TNSStatusCard"
-    Card.AnchorPoint = Vector2.new(0.5, 1)
-    Card.Position = UDim2.new(0.5, 0, 1, -24)
-    Card.Size = UDim2.new(0, 380, 0, 74)
-    Card.BackgroundColor3 = Color3.fromRGB(16, 18, 24)
-    Card.BackgroundTransparency = 0.08
-    Card.BorderSizePixel = 0
-    Card.Visible = false
-    Card.Parent = StatusGui
-
-    local CardCorner = Instance.new("UICorner")
-    CardCorner.CornerRadius = UDim.new(0, 10)
-    CardCorner.Parent = Card
-
-    local CardStroke = Instance.new("UIStroke")
-    CardStroke.Color = Color3.fromRGB(58, 70, 96)
-    CardStroke.Thickness = 1
-    CardStroke.Transparency = 0.25
-    CardStroke.Parent = Card
-
-    local Title = Instance.new("TextLabel")
-    Title.BackgroundTransparency = 1
-    Title.Position = UDim2.new(0, 14, 0, 8)
-    Title.Size = UDim2.new(1, -100, 0, 18)
-    Title.Font = Enum.Font.GothamBold
-    Title.Text = "TNS_DUMP"
-    Title.TextColor3 = Color3.fromRGB(240, 244, 255)
-    Title.TextSize = 13
-    Title.TextXAlignment = Enum.TextXAlignment.Left
-    Title.Parent = Card
-
-    local Badge = Instance.new("TextLabel")
-    Badge.AnchorPoint = Vector2.new(1, 0)
-    Badge.Position = UDim2.new(1, -14, 0, 8)
-    Badge.Size = UDim2.new(0, 68, 0, 18)
-    Badge.BackgroundColor3 = Color3.fromRGB(0, 145, 210)
-    Badge.BackgroundTransparency = 0.15
-    Badge.Font = Enum.Font.GothamBold
-    Badge.Text = "RUNNING"
-    Badge.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Badge.TextSize = 10
-    Badge.Parent = Card
-
-    local BadgeCorner = Instance.new("UICorner")
-    BadgeCorner.CornerRadius = UDim.new(0, 5)
-    BadgeCorner.Parent = Badge
-
-    local Message = Instance.new("TextLabel")
-    Message.BackgroundTransparency = 1
-    Message.Position = UDim2.new(0, 14, 0, 29)
-    Message.Size = UDim2.new(1, -28, 0, 18)
-    Message.Font = Enum.Font.Code
-    Message.Text = "Starting..."
-    Message.TextColor3 = Color3.fromRGB(195, 206, 224)
-    Message.TextSize = 12
-    Message.TextTruncate = Enum.TextTruncate.AtEnd
-    Message.TextXAlignment = Enum.TextXAlignment.Left
-    Message.Parent = Card
-
+    -- Minimal progress bar at bottom-center
     local BarBg = Instance.new("Frame")
-    BarBg.Position = UDim2.new(0, 14, 0, 53)
-    BarBg.Size = UDim2.new(1, -28, 0, 8)
-    BarBg.BackgroundColor3 = Color3.fromRGB(36, 40, 52)
+    BarBg.Name = "TNSProgressBar"
+    BarBg.AnchorPoint = Vector2.new(0.5, 1)
+    BarBg.Position = UDim2.new(0.5, 0, 1, -24)
+    BarBg.Size = UDim2.new(0, 320, 0, 20)
+    BarBg.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+    BarBg.BackgroundTransparency = 0.2
     BarBg.BorderSizePixel = 0
     BarBg.ClipsDescendants = true
-    BarBg.Parent = Card
+    BarBg.Visible = false
+    BarBg.Parent = StatusGui
 
     local BarBgCorner = Instance.new("UICorner")
     BarBgCorner.CornerRadius = UDim.new(1, 0)
     BarBgCorner.Parent = BarBg
 
+    local BarStroke = Instance.new("UIStroke")
+    BarStroke.Color = Color3.fromRGB(255, 255, 255)
+    BarStroke.Thickness = 1
+    BarStroke.Transparency = 0.85
+    BarStroke.Parent = BarBg
+
     local BarFill = Instance.new("Frame")
     BarFill.Position = UDim2.new(0, 0, 0, 0)
     BarFill.Size = UDim2.new(0.32, 0, 1, 0)
-    BarFill.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+    BarFill.BackgroundColor3 = Color3.fromRGB(0, 185, 255)
+    BarFill.BackgroundTransparency = 0.25
     BarFill.BorderSizePixel = 0
     BarFill.Parent = BarBg
 
@@ -134,34 +84,25 @@ local function setupTNSStatus()
     BarFillCorner.CornerRadius = UDim.new(1, 0)
     BarFillCorner.Parent = BarFill
 
-    -- Allow dragging the card anywhere on screen
-    local dragging = false
-    local dragStart, startPos
-    Card.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = Card.Position
-        end
-    end)
-    UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local delta = input.Position - dragStart
-            Card.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end)
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
-    end)
+    local Label = Instance.new("TextLabel")
+    Label.BackgroundTransparency = 1
+    Label.Position = UDim2.new(0, 10, 0, 0)
+    Label.Size = UDim2.new(1, -20, 1, 0)
+    Label.ZIndex = 2
+    Label.Font = Enum.Font.Code
+    Label.Text = "Starting..."
+    Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Label.TextSize = 11
+    Label.TextStrokeTransparency = 0.65
+    Label.TextTruncate = Enum.TextTruncate.AtEnd
+    Label.TextXAlignment = Enum.TextXAlignment.Center
+    Label.Parent = BarBg
 
-    -- Animate indeterminate progress bar while running
     local state = "running"
     local activeClones = 0
     local animTime = 0
     RunService.Heartbeat:Connect(function(dt)
-        if not Card.Visible or state ~= "running" then
+        if not BarBg.Visible or state ~= "running" then
             return
         end
         animTime = animTime + dt
@@ -172,27 +113,21 @@ local function setupTNSStatus()
 
     local function updateUI(text)
         text = tostring(text or "")
-        Message.Text = text
+        Label.Text = text
         local lower = string.lower(text)
         if string.sub(lower, 1, 5) == "saved" then
             state = "done"
-            Badge.Text = "DONE"
-            Badge.BackgroundColor3 = Color3.fromRGB(39, 174, 96)
             BarFill.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
             BarFill.Position = UDim2.new(0, 0, 0, 0)
             BarFill.Size = UDim2.new(1, 0, 1, 0)
         elseif string.sub(lower, 1, 6) == "failed" then
             state = "failed"
-            Badge.Text = "ERROR"
-            Badge.BackgroundColor3 = Color3.fromRGB(192, 57, 43)
             BarFill.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
             BarFill.Position = UDim2.new(0, 0, 0, 0)
             BarFill.Size = UDim2.new(1, 0, 1, 0)
         else
             state = "running"
-            Badge.Text = "RUNNING"
-            Badge.BackgroundColor3 = Color3.fromRGB(0, 145, 210)
-            BarFill.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+            BarFill.BackgroundColor3 = Color3.fromRGB(0, 185, 255)
         end
     end
 
@@ -200,7 +135,7 @@ local function setupTNSStatus()
         if child:IsA("TextLabel") and child.Name == "TNSStatusTemplate" then
             child.Visible = false
             activeClones = activeClones + 1
-            Card.Visible = true
+            BarBg.Visible = true
             updateUI(child.Text)
 
             local conn = child:GetPropertyChangedSignal("Text"):Connect(function()
@@ -211,7 +146,7 @@ local function setupTNSStatus()
                     conn:Disconnect()
                     activeClones = math.max(0, activeClones - 1)
                     if activeClones == 0 then
-                        Card.Visible = false
+                        BarBg.Visible = false
                     end
                 end
             end)
