@@ -16,42 +16,15 @@ Loader dan wrapper `saveinstance` ringan berbasis Luau/Lua dengan fitur **fallba
 ### Luau (Disarankan)
 
 ```lua
-local Params = {
-	RepoURL = "https://raw.githubusercontent.com/luau/UniversalSynSaveInstance/main/",
-	BackupURL = "https://codeberg.org/phoriah/UniversalSynSaveInstance/raw/branch/main/",
-	TNS = "saveinstance",
-	Extension = ".luau",
-	TNS_FOLDER = "TNS_cache/",
-}
-local Cache = Params.TNS_FOLDER .. Params.TNS .. Params.Extension
-local function fetch(url)
-	local ok, src = pcall(game.HttpGet, game, url .. Params.TNS .. Params.Extension, true)
-	return ok and src and src ~= "" and loadstring(src, Params.TNS), src
-end
-local fn, src = fetch(Params.RepoURL)
-if not fn and Params.BackupURL then
-	fn, src = fetch(Params.BackupURL)
-end
-if fn then
-	task.spawn(function()
-		pcall(makefolder, Params.TNS_FOLDER)
-		pcall(writefile, Cache, src)
-	end)
-else
-	local ok, cached = pcall(readfile, Cache)
-	fn = ok and cached and cached ~= "" and loadstring(cached, Params.TNS)
-end
-local synsaveinstance = assert(fn, "Failed to load " .. Params.TNS)()
+local synsaveinstance = loadstring(game:HttpGet("https://raw.githubusercontent.com/Kapurid/TNS_DUMP/main/saveinstance.luau", true))()
 local Options = {} -- Dokumentasi opsi tersedia di bagian Referensi di bawah
 synsaveinstance(Options)
 ```
 
-### Alternatif (Langsung dari File Repo)
-
-Setelah repository ini di-upload ke GitHub, kamu juga bisa mengganti URL di bawah dengan username dan nama repo milikmu:
+### Lua (Kompatibilitas Executor Lama)
 
 ```lua
-local synsaveinstance = loadstring(game:HttpGet("https://raw.githubusercontent.com/Kapurid/TNS_DUMP/main/saveinstance.luau", true))()
+local synsaveinstance = loadstring(game:HttpGet("https://raw.githubusercontent.com/Kapurid/TNS_DUMP/main/saveinstance.lua", true))()
 local Options = {}
 synsaveinstance(Options)
 ```
